@@ -1,0 +1,8 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+leads.json
+*.json.tmp
+.DS_Store

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kelajak Akademiyasi — Ro‘yxatdan o‘tish</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --primary: #e11d48;
+      --primary-dark: #be123c;
+      --bg-grad: linear-gradient(160deg, #ef4444 0%, #be123c 55%, #881337 100%);
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --surface: #f4f4f5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      min-height: 100vh;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 28px;
+    }
+
+    .brand {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      margin-bottom: 8px;
+    }
+
+    .brand h1 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .step-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 33.3%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .step { display: none; animation: fadeIn 0.22s ease; }
+    .step.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .course-item {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.18s;
+      background: #fff;
+      text-align: left;
+    }
+
+    .course-item:hover { border-color: #fda4af; }
+    .course-item.selected {
+      border-color: var(--primary);
+      background: #fff1f2;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+    }
+
+    .course-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .course-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .course-price {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .input:focus { border-color: var(--primary); }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.2s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-soft {
+      background: #fff1f2;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .btn-back {
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px;
+      width: 100%;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .error {
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+
+    .success-box {
+      text-align: center;
+      padding: 12px 4px;
+    }
+
+    .success-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #16a34a;
+      font-size: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .summary {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.65;
+      margin-top: 12px;
+    }
+
+    .footer {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      margin-top: 18px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">
+    <div class="brand-badge" id="badgeText">🎁 Bepul sinov darsi</div>
+    <h1 id="centerTitle">Kelajak Akademiyasi</h1>
+    <p id="subtitleText">Zamonaviy kasblar va tillar markazi</p>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <span class="step-label" id="stepLabel">Ro‘yxatdan o‘tish · 1/3</span>
+      <div class="lang-toggle">
+        <button class="lang-btn" id="btnRu" onclick="setLang('ru')">RU</button>
+        <button class="lang-btn active" id="btnUz" onclick="setLang('uz')">UZ</button>
+      </div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Step 1: Course -->
+    <div class="step active" id="step1">
+      <div class="title" id="tCourse">Kursni tanlang</div>
+      <div class="course-list" id="courseList"></div>
+      <div class="error" id="err1"></div>
+      <button class="btn btn-primary" id="next1" onclick="goStep(2)" disabled>Davom etish</button>
+    </div>
+
+    <!-- Step 2: Name -->
+    <div class="step" id="step2">
+      <div class="title" id="tName">Ism va familiyangiz</div>
+      <input class="input" id="nameInput" type="text" placeholder="Masalan: Jasur Karimov" autocomplete="name" />
+      <div class="error" id="err2"></div>
+      <button class="btn btn-primary" id="next2" onclick="goStep(3)">Davom etish</button>
+      <button class="btn-back" id="back2" onclick="goStep(1)">← Orqaga</button>
+    </div>
+
+    <!-- Step 3: Phone -->
+    <div class="step" id="step3">
+      <div class="title" id="tPhone">Telefon raqamingiz</div>
+      <button class="btn btn-soft" id="sharePhoneBtn" onclick="shareContact()">📞 Raqamni ulashish</button>
+      <input class="input" id="phoneInput" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" />
+      <div class="error" id="err3"></div>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitForm()">Yuborish</button>
+      <button class="btn-back" id="back3" onclick="goStep(2)">← Orqaga</button>
+    </div>
+
+    <!-- Success -->
+    <div class="step" id="step4">
+      <div class="success-box">
+        <div class="success-icon">✓</div>
+        <div class="title" style="color:#16a34a" id="tSuccess">Arizangiz qabul qilindi!</div>
+        <p style="font-size:14px;color:var(--muted)" id="tSuccessSub">Administratorimiz tez orada bog‘lanadi.</p>
+        <div class="summary" id="summaryBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer" id="footerBot">@kelajak_demo_bot</div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const firstName = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
+      if (firstName) {
+        const lastName = tg.initDataUnsafe.user.last_name || "";
+        document.getElementById("nameInput").value = (firstName + " " + lastName).trim();
+      }
+    }
+
+    let courses = [
+      { id: "english", uz: "🇬🇧 Ingliz tili (General & IELTS)", ru: "🇬🇧 Английский язык (General & IELTS)", durUz: "6 oy", durRu: "6 мес", price: "550 000 so‘m" },
+      { id: "python", uz: "💻 Python & Telegram Bot", ru: "💻 Python и Telegram-боты", durUz: "4 oy", durRu: "4 мес", price: "750 000 so‘m" },
+      { id: "frontend", uz: "🌐 Frontend (HTML, CSS, JS, React)", ru: "🌐 Frontend (HTML, CSS, JS, React)", durUz: "6 oy", durRu: "6 мес", price: "800 000 so‘m" },
+      { id: "smm", uz: "📱 SMM va Mobilografiya", ru: "📱 SMM и мобилография", durUz: "2 oy", durRu: "2 мес", price: "600 000 so‘m" }
+    ];
+
+    const i18n = {
+      uz: {
+        badge: "🎁 Bepul sinov darsi",
+        subtitle: "Zamonaviy kasblar va tillar markazi",
+        step: (n) => `Ro‘yxatdan o‘tish · ${n}/3`,
+        tCourse: "Kursni tanlang",
+        tName: "Ism va familiyangiz",
+        namePh: "Masalan: Jasur Karimov",
+        tPhone: "Telefon raqamingiz",
+        sharePhone: "📞 Raqamni ulashish",
+        next: "Davom etish",
+        submit: "Yuborish",
+        back: "← Orqaga",
+        errCourse: "Iltimos, kursni tanlang",
+        errName: "Ismingizni to‘liqroq kiriting",
+        errPhone: "Telefon raqamni to‘g‘ri kiriting",
+        success: "Arizangiz qabul qilindi!",
+        successSub: "Administratorimiz tez orada bog‘lanadi.",
+        sCourse: "Kurs",
+        sName: "Ism",
+        sPhone: "Telefon"
+      },
+      ru: {
+        badge: "🎁 Бесплатный пробный урок",
+        subtitle: "Центр современных профессий и языков",
+        step: (n) => `Регистрация · ${n}/3`,
+        tCourse: "Выберите курс",
+        tName: "Имя и фамилия",
+        namePh: "Например: Жасур Каримов",
+        tPhone: "Ваш номер телефона",
+        sharePhone: "📞 Поделиться номером",
+        next: "Продолжить",
+        submit: "Отправить",
+        back: "← Назад",
+        errCourse: "Пожалуйста, выберите курс",
+        errName: "Введите полное имя",
+        errPhone: "Введите корректный номер",
+        success: "Заявка принята!",
+        successSub: "Наш администратор скоро свяжется с вами.",
+        sCourse: "Курс",
+        sName: "Имя",
+        sPhone: "Телефон"
+      }
+    };
+
+    let lang = "uz";
+    let currentStep = 1;
+    let selectedCourse = null;
+
+    function renderCourses() {
+      const list = document.getElementById("courseList");
+      list.innerHTML = "";
+      courses.forEach((c) => {
+        const div = document.createElement("button");
+        div.type = "button";
+        div.className = "course-item" + (selectedCourse === c.id ? " selected" : "");
+        const title = lang === "uz" ? c.uz : (c.ru || c.uz);
+        const dur = lang === "uz" ? c.durUz : (c.durRu || c.durUz);
+        div.innerHTML = `
+          <div class="course-title">${escapeHtml(title)}</div>
+          <div class="course-meta">
+            <span>⏱ ${escapeHtml(dur)}</span>
+            <span class="course-price">${escapeHtml(c.price)}</span>
+          </div>
+        `;
+        div.onclick = () => {
+          selectedCourse = c.id;
+          document.getElementById("next1").disabled = false;
+          document.getElementById("err1").textContent = "";
+          renderCourses();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      const t = i18n[lang];
+      document.getElementById("btnUz").classList.toggle("active", lang === "uz");
+      document.getElementById("btnRu").classList.toggle("active", lang === "ru");
+      document.getElementById("badgeText").textContent = t.badge;
+      document.getElementById("subtitleText").textContent = t.subtitle;
+      document.getElementById("stepLabel").textContent = currentStep <= 3 ? t.step(currentStep) : "✓";
+      document.getElementById("tCourse").textContent = t.tCourse;
+      document.getElementById("tName").textContent = t.tName;
+      document.getElementById("nameInput").placeholder = t.namePh;
+      document.getElementById("tPhone").textContent = t.tPhone;
+      document.getElementById("sharePhoneBtn").textContent = t.sharePhone;
+      document.getElementById("next1").textContent = t.next;
+      document.getElementById("next2").textContent = t.next;
+      document.getElementById("submitBtn").textContent = t.submit;
+      document.getElementById("back2").textContent = t.back;
+      document.getElementById("back3").textContent = t.back;
+      document.getElementById("tSuccess").textContent = t.success;
+      document.getElementById("tSuccessSub").textContent = t.successSub;
+      renderCourses();
+    }
+
+    function goStep(step) {
+      const t = i18n[lang];
+      if (step === 2 && !selectedCourse) {
+        document.getElementById("err1").textContent = t.errCourse;
+        return;
+      }
+      if (step === 3 && document.getElementById("nameInput").value.trim().length < 2) {
+        document.getElementById("err2").textContent = t.errName;
+        return;
+      }
+      document.getElementById("err1").textContent = "";
+      document.getElementById("err2").textContent = "";
+      document.getElementById("err3").textContent = "";
+
+      currentStep = step;
+      document.querySelectorAll(".step").forEach((el) => el.classList.remove("active"));
+      document.getElementById("step" + step).classList.add("active");
+      document.getElementById("progressFill").style.width = step <= 3 ? (step / 3) * 100 + "%" : "100%";
+      document.getElementById("stepLabel").textContent = step <= 3 ? t.step(step) : "✓";
+    }
+
+    function shareContact() {
+      if (tg && typeof tg.requestContact === "function") {
+        tg.requestContact((ok, ev) => {
+          if (ok && ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number) {
+            document.getElementById("phoneInput").value = ev.responseUnsafe.contact.phone_number;
+            document.getElementById("err3").textContent = "";
+          }
+        });
+      } else {
+        document.getElementById("phoneInput").focus();
+      }
+    }
+
+    function submitForm() {
+      const t = i18n[lang];
+      const name = document.getElementById("nameInput").value.trim();
+      const phone = document.getElementById("phoneInput").value.trim();
+      const digits = phone.replace(/\D/g, "");
+      const uniqueDigits = new Set(digits.split(""));
+      if (name.length < 2 || name.length > 80) {
+        goStep(2);
+        document.getElementById("err2").textContent = t.errName;
+        return;
+      }
+      if (digits.length < 9 || digits.length > 15 || uniqueDigits.size <= 1) {
+        document.getElementById("err3").textContent = t.errPhone;
+        return;
+      }
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+
+      const courseObj = courses.find((c) => c.id === selectedCourse);
+      const courseTitle = courseObj ? (courseObj[lang] || courseObj.uz) : selectedCourse;
+
+      const payload = {
+        action: "enroll",
+        lang,
+        course: courseTitle,
+        name,
+        phone
+      };
+
+      document.getElementById("summaryBox").innerHTML = `
+        <b>${escapeHtml(t.sCourse)}:</b> ${escapeHtml(courseTitle)}<br/>
+        <b>${escapeHtml(t.sName)}:</b> ${escapeHtml(name)}<br/>
+        <b>${escapeHtml(t.sPhone)}:</b> ${escapeHtml(phone)}
+      `;
+      goStep(4);
+
+      if (tg) {
+        try {
+          tg.sendData(JSON.stringify(payload));
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    async function syncWithDataJson() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("center")) {
+        document.getElementById("centerTitle").textContent = params.get("center");
+        document.title = params.get("center") + " — Ro‘yxatdan o‘tish";
+      }
+      if (params.get("bot")) {
+        document.getElementById("footerBot").textContent = params.get("bot");
+      }
+      try {
+        const res = await fetch("../data.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.center_name && !params.get("center")) {
+          document.getElementById("centerTitle").textContent = data.center_name;
+          document.title = data.center_name + " — Ro‘yxatdan o‘tish";
+        }
+        if (Array.isArray(data.courses) && data.courses.length > 0) {
+          courses = data.courses.map((c) => ({
+            id: c.id,
+            uz: c.title,
+            ru: c.title_ru || c.title,
+            durUz: c.duration,
+            durRu: c.duration_ru || c.duration,
+            price: c.price
+          }));
+          renderCourses();
+        }
+      } catch (_) {
+        // Fallback to embedded defaults when hosted standalone
+      }
+    }
+
+    renderCourses();
+    syncWithDataJson();
+  </script>
+</body>
+</html>
