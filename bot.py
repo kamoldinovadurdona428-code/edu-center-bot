@@ -17,6 +17,8 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import (
+    BotCommand,
+    BotCommandScopeChat,
     BufferedInputFile,
     CallbackQuery,
     InlineKeyboardButton,
@@ -619,6 +621,31 @@ async def handle_webapp_data(message: Message, bot: Bot) -> None:
     )
 
 
+@dp.message()
+async def fallback_message(message: Message) -> None:
+    await message.answer(
+        "👇 Kerakli bo‘limni quyidagi menyudan tanlang:",
+        reply_markup=main_menu(),
+    )
+
+
+async def setup_bot_commands(bot: Bot) -> None:
+    await bot.set_my_commands([BotCommand(command="start", description="Asosiy menyu")])
+    if ADMIN_ID:
+        try:
+            await bot.set_my_commands(
+                [
+                    BotCommand(command="start", description="Asosiy menyu"),
+                    BotCommand(command="stats", description="Arizalar statistikasi"),
+                    BotCommand(command="leads", description="Oxirgi 10 ta ariza"),
+                    BotCommand(command="export", description="Arizalarni CSV yuklash"),
+                ],
+                scope=BotCommandScopeChat(chat_id=ADMIN_ID),
+            )
+        except Exception as exc:
+            logger.warning("Admin buyruqlarini sozlab bo‘lmadi: %s", exc)
+
+
 async def health_handler(_request: web.Request) -> web.Response:
     return web.json_response({"status": "ok"})
 
@@ -652,6 +679,7 @@ async def main() -> None:
             ".env faylida BOT_TOKEN ni kiriting! (.env.example dan nusxa oling)"
         )
     bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+    await setup_bot_commands(bot)
     runner = await start_web_server()
     try:
         logger.info("Bot ishga tushmoqda...")

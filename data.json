@@ -1,9 +1,24 @@
 {
   "center_name": "Kelajak Akademiyasi",
+  "bot_username": "@studycentr_demo_bot",
   "welcome_text": "Assalomu alaykum! <b>{center_name}</b> o‘quv markazining rasmiy botiga xush kelibsiz.\n\nBu yerda kurslar va narxlar bilan tanishishingiz, shuningdek <b>bepul sinov darsiga</b> yozilishingiz mumkin.",
   "about_text": "<b>{center_name}</b> — zamonaviy kasblar va xorijiy tillarni amaliy o‘rgatuvchi o‘quv markazi.\n\n✅ Tajribali ustozlar (3+ yillik tajriba)\n✅ Kichik guruhlar (10–12 o‘quvchi)\n✅ Haftasiga 3 marta dars + amaliyot\n✅ Kurs yakunida sertifikat",
+  "about_points_uz": [
+    "Tajribali ustozlar (3+ yillik amaliy tajriba)",
+    "Kichik guruhlar (10–12 o‘quvchi)",
+    "Haftasiga 3 marta dars + real amaliyot",
+    "Kurs yakunida rasmiy sertifikat"
+  ],
+  "about_points_ru": [
+    "Опытные преподаватели (3+ года практики)",
+    "Мини-группы (10–12 учеников)",
+    "Занятия 3 раза в неделю + практика",
+    "Сертификат по окончании курса"
+  ],
   "address": "Toshkent sh., Chilonzor tumani, 9-kvartal, Bunyodkor ko‘chasi 15-uy (Metro: Mirzo Ulug‘bek)",
+  "address_ru": "г. Ташкент, Чиланзарский р-н, 9-квартал, ул. Бунёдкор, 15 (Метро: Мирзо Улугбек)",
   "working_hours": "Dushanba – Shanba: 09:00 – 20:00",
+  "working_hours_ru": "Понедельник – Суббота: 09:00 – 20:00",
   "phone": "+998 90 123 45 67",
   "instagram": "https://instagram.com/your_center",
   "telegram_channel": "https://t.me/your_center",
@@ -14,45 +29,71 @@
   "courses": [
     {
       "id": "english",
+      "badge": "Top",
       "title": "🇬🇧 Ingliz tili (General & IELTS)",
+      "title_ru": "🇬🇧 Английский язык (General & IELTS)",
       "duration": "6 oy (haftasiga 3 marta, 1.5 soat)",
+      "duration_ru": "6 мес (3 раза в неделю, 1.5 часа)",
       "price": "550 000 so‘m / oy",
-      "description": "Noldan boshlab B2/C1 va IELTS 7.0+ darajasigacha. Speaking Club bepul!"
+      "price_ru": "550 000 сум / мес",
+      "description": "Noldan boshlab B2/C1 va IELTS 7.0+ darajasigacha. Speaking Club bepul!",
+      "description_ru": "С нуля до уровня B2/C1 и IELTS 7.0+. Разговорный клуб бесплатно!"
     },
     {
       "id": "python",
+      "badge": "IT",
       "title": "💻 Python & Telegram Bot",
+      "title_ru": "💻 Python и Telegram-боты",
       "duration": "4 oy (haftasiga 3 marta, 2 soat)",
+      "duration_ru": "4 мес (3 раза в неделю, 2 часа)",
       "price": "750 000 so‘m / oy",
-      "description": "Dasturlash asoslari, real Telegram botlar yasash va birinchi buyurtma olish."
+      "price_ru": "750 000 сум / мес",
+      "description": "Dasturlash asoslari, real Telegram botlar yasash va birinchi buyurtma olish.",
+      "description_ru": "Основы программирования, создание реальных Telegram-ботов и первый заказ."
     },
     {
       "id": "frontend",
+      "badge": "IT",
       "title": "🌐 Frontend (HTML, CSS, JS, React)",
+      "title_ru": "🌐 Frontend (HTML, CSS, JS, React)",
       "duration": "6 oy (haftasiga 3 marta, 2 soat)",
+      "duration_ru": "6 мес (3 раза в неделю, 2 часа)",
       "price": "800 000 so‘m / oy",
-      "description": "Zamonaviy saytlar yasash, portfolio va frilansga chiqish."
+      "price_ru": "800 000 сум / мес",
+      "description": "Zamonaviy saytlar yasash, portfolio va frilansga chiqish.",
+      "description_ru": "Создание современных сайтов, портфолио и выход на фриланс."
     },
     {
       "id": "smm",
+      "badge": "Media",
       "title": "📱 SMM va Mobilografiya",
+      "title_ru": "📱 SMM и Мобилография",
       "duration": "2 oy (haftasiga 3 marta, 1.5 soat)",
+      "duration_ru": "2 мес (3 раза в неделю, 1.5 часа)",
       "price": "600 000 so‘m / oy",
-      "description": "Instagram/Telegram yuritish, Reels montaj va target reklama."
+      "price_ru": "600 000 сум / мес",
+      "description": "Instagram/Telegram yuritish, Reels montaj va target reklama.",
+      "description_ru": "Ведение Instagram/Telegram, монтаж Reels и таргетированная реклама."
     }
   ],
   "faq": [
     {
       "q": "Sinov darsi haqiqatan bepulmi?",
-      "a": "Ha, birinchi tanishuv va sinov darsi mutlaqo bepul. Ustoz darajangizni aniqlab, mos guruh tavsiya qiladi."
+      "q_ru": "Пробный урок действительно бесплатный?",
+      "a": "Ha, birinchi tanishuv va sinov darsi mutlaqo bepul. Ustoz darajangizni aniqlab, mos guruh tavsiya qiladi.",
+      "a_ru": "Да, первый ознакомительный и пробный урок абсолютно бесплатный. Преподаватель определит ваш уровень и подберёт группу."
     },
     {
       "q": "To‘lovni bo‘lib to‘lash mumkinmi?",
-      "a": "Ha, to‘lov oylik amalga oshiriladi (naqd, Click, Payme yoki karta orqali)."
+      "q_ru": "Возможна ли поэтапная оплата?",
+      "a": "Ha, to‘lov oylik amalga oshiriladi (naqd, Click, Payme yoki karta orqali).",
+      "a_ru": "Да, оплата производится помесячно (наличными, Click, Payme или картой)."
     },
     {
       "q": "Yosh chegarasi bormi?",
-      "a": "12 yoshdan kattalar uchun alohida o‘smirlar va kattalar guruhlari mavjud."
+      "q_ru": "Есть ли возрастные ограничения?",
+      "a": "12 yoshdan kattalar uchun alohida o‘smirlar va kattalar guruhlari mavjud.",
+      "a_ru": "Для учеников от 12 лет есть отдельные подростковые и взрослые группы."
     }
   ]
 }
