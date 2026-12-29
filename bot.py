@@ -21,6 +21,7 @@ from aiogram.types import (
     BotCommandScopeChat,
     BufferedInputFile,
     CallbackQuery,
+    ErrorEvent,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     KeyboardButton,
@@ -34,8 +35,11 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).parent
 DATA_FILE = BASE_DIR / "data.json"
 LEADS_FILE = BASE_DIR / "leads.json"
+USERS_FILE = BASE_DIR / "users.json"
 LEADS_LOCK = asyncio.Lock()
+USERS_LOCK = asyncio.Lock()
 DUPLICATE_WINDOW = timedelta(minutes=10)
+RATE_LIMIT_WINDOW = timedelta(minutes=1)
 
 load_dotenv(BASE_DIR / ".env")
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
@@ -58,56 +62,73 @@ def load_data() -> dict:
         return json.load(f)
 
 
-def _read_leads_sync() -> list:
-    if not LEADS_FILE.exists():
+def _read_json_list_sync(path: Path) -> list:
+    if not path.exists():
         return []
     try:
-        with open(LEADS_FILE, "r", encoding="utf-8") as f:
+        with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
             return data if isinstance(data, list) else []
     except json.JSONDecodeError:
         return []
 
 
-def _write_leads_sync(leads: list) -> None:
-    tmp_file = LEADS_FILE.with_suffix(".json.tmp")
+def _write_json_list_sync(path: Path, items: list) -> None:
+    tmp_file = path.with_suffix(".json.tmp")
     with open(tmp_file, "w", encoding="utf-8") as f:
-        json.dump(leads, f, ensure_ascii=False, indent=2)
-    os.replace(tmp_file, LEADS_FILE)
+        json.dump(items, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_file, path)
 
 
 async def load_leads() -> list:
     async with LEADS_LOCK:
-        return _read_leads_sync()
+        return _read_json_list_sync(LEADS_FILE)
 
 
-async def is_duplicate_lead(user_id: int, course: str) -> bool:
-    cutoff = datetime.now() - DUPLICATE_WINDOW
+async def register_user(user_id: int) -> None:
+    async with USERS_LOCK:
+        users = _read_json_list_sync(USERS_FILE)
+        if user_id not in users:
+            users.append(user_id)
+            _write_json_list_sync(USERS_FILE, users)
+
+
+async def load_users() -> list[int]:
+    async with USERS_LOCK:
+        return [int(uid) for uid in _read_json_list_sync(USERS_FILE) if isinstance(uid, int)]
+
+
+async def check_lead_spam(user_id: int, course: str) -> str | None:
+    now = datetime.now()
+    dup_cutoff = now - DUPLICATE_WINDOW
+    rate_cutoff = now - RATE_LIMIT_WINDOW
     async with LEADS_LOCK:
-        leads = _read_leads_sync()
+        leads = _read_json_list_sync(LEADS_FILE)
         for item in reversed(leads):
-            if item.get("user_id") != user_id or item.get("course") != course:
+            if item.get("user_id") != user_id:
                 continue
             raw_time = item.get("time", "")
             try:
                 lead_time = datetime.strptime(raw_time, "%Y-%m-%d %H:%M")
             except ValueError:
                 continue
-            if lead_time >= cutoff:
-                return True
-    return False
+            if item.get("course") == course and lead_time >= dup_cutoff:
+                return "ℹ️ Siz bu kursga yaqinda ariza yuborgansiz. Administratorimiz tez orada siz bilan bog‘lanadi."
+            if lead_time >= rate_cutoff:
+                return "⏳ Iltimos, keyingi ariza yuborishdan oldin 1 daqiqa kuting."
+    return None
 
 
 async def save_lead(lead: dict) -> None:
     async with LEADS_LOCK:
-        leads = _read_leads_sync()
+        leads = _read_json_list_sync(LEADS_FILE)
         leads.append(lead)
-        _write_leads_sync(leads)
+        _write_json_list_sync(LEADS_FILE, leads)
 
 
 async def update_lead_status(lead_id: str, new_status: str) -> dict | None:
     async with LEADS_LOCK:
-        leads = _read_leads_sync()
+        leads = _read_json_list_sync(LEADS_FILE)
         updated = None
         for item in leads:
             if item.get("id") == lead_id:
@@ -115,7 +136,7 @@ async def update_lead_status(lead_id: str, new_status: str) -> dict | None:
                 updated = item
                 break
         if updated is not None:
-            _write_leads_sync(leads)
+            _write_json_list_sync(LEADS_FILE, leads)
         return updated
 
 
@@ -140,6 +161,10 @@ class EnrollState(StatesGroup):
     course = State()
     name = State()
     phone = State()
+
+
+class BroadcastState(StatesGroup):
+    waiting_message = State()
 
 
 def main_menu() -> ReplyKeyboardMarkup:
@@ -182,13 +207,21 @@ def cancel_keyboard() -> ReplyKeyboardMarkup:
     )
 
 
-def admin_lead_keyboard(lead_id: str) -> InlineKeyboardMarkup:
+def admin_lead_keyboard(lead: dict) -> InlineKeyboardMarkup:
+    lead_id = lead["id"]
+    username = str(lead.get("username", ""))
+    if username.startswith("@") and len(username) > 1:
+        contact_url = f"https://t.me/{username[1:]}"
+    else:
+        contact_url = f"tg://user?id={lead['user_id']}"
+
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
                 InlineKeyboardButton(text="✅ Bog‘lanildi", callback_data=f"lead_status:{lead_id}:contacted"),
                 InlineKeyboardButton(text="❌ Rad etildi", callback_data=f"lead_status:{lead_id}:rejected"),
-            ]
+            ],
+            [InlineKeyboardButton(text="💬 Mijozga yozish", url=contact_url)],
         ]
     )
 
@@ -220,11 +253,10 @@ async def process_new_lead(
     course: str,
     source: str,
 ) -> None:
-    if await is_duplicate_lead(message.from_user.id, course):
-        await message.answer(
-            "ℹ️ Siz bu kursga yaqinda ariza yuborgansiz. Administratorimiz tez orada siz bilan bog‘lanadi.",
-            reply_markup=main_menu(),
-        )
+    await register_user(message.from_user.id)
+    spam_msg = await check_lead_spam(message.from_user.id, course)
+    if spam_msg:
+        await message.answer(spam_msg, reply_markup=main_menu())
         return
 
     lead = {
@@ -259,7 +291,7 @@ async def process_new_lead(
             await bot.send_message(
                 ADMIN_ID,
                 format_admin_lead_text(lead),
-                reply_markup=admin_lead_keyboard(lead["id"]),
+                reply_markup=admin_lead_keyboard(lead),
             )
         except Exception as exc:
             logger.warning("Adminga xabar yuborib bo‘lmadi: %s", exc)
@@ -271,6 +303,7 @@ dp = Dispatcher(storage=MemoryStorage())
 @dp.message(CommandStart())
 async def cmd_start(message: Message, state: FSMContext) -> None:
     await state.clear()
+    await register_user(message.from_user.id)
     data = load_data()
     text = data["welcome_text"].format(center_name=html.escape(data["center_name"]))
     await message.answer(text, reply_markup=main_menu())
@@ -419,6 +452,51 @@ async def cmd_export(message: Message, state: FSMContext) -> None:
     await message.answer_document(
         BufferedInputFile(csv_bytes, filename=filename),
         caption=f"📁 Jami {len(leads)} ta ariza eksport qilindi.",
+    )
+
+
+@dp.message(Command("broadcast"))
+async def cmd_broadcast(message: Message, state: FSMContext) -> None:
+    if not is_admin(message.from_user.id):
+        return
+    await state.clear()
+    users = await load_users()
+    await state.set_state(BroadcastState.waiting_message)
+    await message.answer(
+        f"📢 <b>E’lon tarqatish</b>\n\n"
+        f"Bazadagi foydalanuvchilar: <b>{len(users)} ta</b>\n"
+        "Yubormoqchi bo‘lgan xabaringizni (matn, rasm yoki video) yuboring:",
+        reply_markup=cancel_keyboard(),
+    )
+
+
+@dp.message(BroadcastState.waiting_message)
+async def process_broadcast(message: Message, state: FSMContext) -> None:
+    if not is_admin(message.from_user.id):
+        await state.clear()
+        return
+
+    await state.clear()
+    users = await load_users()
+    if not users:
+        await message.answer("Hozircha foydalanuvchilar bazasi bo‘sh.", reply_markup=main_menu())
+        return
+
+    sent = 0
+    failed = 0
+    for uid in users:
+        try:
+            await message.copy_to(chat_id=uid)
+            sent += 1
+        except Exception:
+            failed += 1
+        await asyncio.sleep(0.05)
+
+    await message.answer(
+        f"✅ <b>E’lon tarqatish yakunlandi!</b>\n\n"
+        f"📨 Yetib bordi: <b>{sent}</b>\n"
+        f"⚠️ Yetib bormadi: <b>{failed}</b>",
+        reply_markup=main_menu(),
     )
 
 
@@ -584,7 +662,7 @@ async def change_lead_status(callback: CallbackQuery) -> None:
 
     await callback.message.edit_text(
         format_admin_lead_text(updated),
-        reply_markup=admin_lead_keyboard(lead_id),
+        reply_markup=admin_lead_keyboard(updated),
     )
     await callback.answer(f"Holat yangilandi: {STATUS_LABELS[new_status]}")
 
@@ -629,6 +707,17 @@ async def fallback_message(message: Message) -> None:
     )
 
 
+@dp.error()
+async def global_error_handler(event: ErrorEvent, bot: Bot) -> None:
+    logger.exception("Kutilmagan xatolik: %s", event.exception)
+    if ADMIN_ID:
+        err_text = html.escape(str(event.exception)[:300])
+        try:
+            await bot.send_message(ADMIN_ID, f"⚠️ <b>Bot xatoligi:</b>\n<code>{err_text}</code>")
+        except Exception:
+            pass
+
+
 async def setup_bot_commands(bot: Bot) -> None:
     await bot.set_my_commands([BotCommand(command="start", description="Asosiy menyu")])
     if ADMIN_ID:
@@ -639,6 +728,7 @@ async def setup_bot_commands(bot: Bot) -> None:
                     BotCommand(command="stats", description="Arizalar statistikasi"),
                     BotCommand(command="leads", description="Oxirgi 10 ta ariza"),
                     BotCommand(command="export", description="Arizalarni CSV yuklash"),
+                    BotCommand(command="broadcast", description="Hammaga e’lon yuborish"),
                 ],
                 scope=BotCommandScopeChat(chat_id=ADMIN_ID),
             )
