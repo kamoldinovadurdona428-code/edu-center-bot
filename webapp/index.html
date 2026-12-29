@@ -18,8 +18,36 @@
       --accent: #6366f1;
       --accent-2: #8b5cf6;
       --accent-soft: rgba(99, 102, 241, 0.14);
+      --pill-text: #c7d2fe;
+      --link-color: #a5b4fc;
+      --nav-bg: rgba(14, 14, 20, 0.9);
+      --handle-bg: rgba(255, 255, 255, 0.18);
+      --glow-opacity: 1;
+      --card-shadow: none;
       --success: #22c55e;
       --danger: #ef4444;
+      --error-text: #fca5a5;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f5f8;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-active: rgba(99, 102, 241, 0.55);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-2: #7c3aed;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --pill-text: #4338ca;
+      --link-color: #4f46e5;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --handle-bg: rgba(15, 23, 42, 0.16);
+      --glow-opacity: 0.45;
+      --card-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --error-text: #dc2626;
     }
 
     * {
@@ -46,6 +74,7 @@
       width: 420px;
       height: 260px;
       background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(139, 92, 246, 0.08) 45%, transparent 75%);
+      opacity: var(--glow-opacity);
       pointer-events: none;
       z-index: 0;
     }
@@ -77,7 +106,7 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 700;
-      color: #c7d2fe;
+      color: var(--pill-text);
       background: var(--accent-soft);
       border: 1px solid rgba(99, 102, 241, 0.28);
       padding: 4px 10px;
@@ -101,6 +130,33 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .theme-btn:active {
+      transform: scale(0.94);
     }
 
     .lang-toggle {
@@ -174,6 +230,7 @@
       border-radius: 18px;
       padding: 16px;
       cursor: pointer;
+      box-shadow: var(--card-shadow);
       transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
@@ -203,7 +260,7 @@
     .course-badge {
       font-size: 11px;
       font-weight: 700;
-      color: #c7d2fe;
+      color: var(--pill-text);
       background: var(--accent-soft);
       border: 1px solid rgba(99, 102, 241, 0.28);
       padding: 3px 9px;
@@ -236,7 +293,7 @@
     .course-price {
       font-size: 15px;
       font-weight: 800;
-      color: #fff;
+      color: var(--text);
     }
 
     .course-dur {
@@ -326,7 +383,7 @@
     }
 
     .contact-link {
-      color: #a5b4fc;
+      color: var(--link-color);
       text-decoration: none;
       font-weight: 600;
     }
@@ -412,7 +469,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(14, 14, 20, 0.9);
+      background: var(--nav-bg);
       backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
       display: flex;
@@ -451,7 +508,7 @@
     }
 
     .nav-btn.active {
-      color: #fff;
+      color: var(--text);
       background: var(--accent-soft);
     }
 
@@ -492,7 +549,7 @@
       width: 40px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
+      background: var(--handle-bg);
       margin: 0 auto 14px;
     }
 
@@ -573,7 +630,7 @@
       width: 100%;
       background: var(--accent-soft);
       border: 1px solid rgba(99, 102, 241, 0.3);
-      color: #c7d2fe;
+      color: var(--pill-text);
       padding: 11px 14px;
       border-radius: 12px;
       font-size: 13px;
@@ -600,7 +657,7 @@
     }
 
     .error-msg {
-      color: #fca5a5;
+      color: var(--error-text);
       font-size: 12px;
       font-weight: 600;
       min-height: 18px;
@@ -646,9 +703,12 @@
         <div class="pill"><span class="pill-dot"></span><span id="badgeText">Bepul sinov darsi</span></div>
         <h1 class="brand-title" id="centerTitle">Kelajak Akademiyasi</h1>
       </div>
-      <div class="lang-toggle">
-        <button class="lang-btn active" id="btnUz" onclick="setLang('uz')">UZ</button>
-        <button class="lang-btn" id="btnRu" onclick="setLang('ru')">RU</button>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Theme">🌙</button>
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="btnUz" onclick="setLang('uz')">UZ</button>
+          <button class="lang-btn" id="btnRu" onclick="setLang('ru')">RU</button>
+        </div>
       </div>
     </header>
 
@@ -750,11 +810,36 @@
     }
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    function applyTheme(theme) {
+      const t = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      const btn = document.getElementById("themeBtn");
+      if (btn) btn.textContent = t === "light" ? "🌙" : "☀️";
+      const bgHex = t === "light" ? "#f4f5f8" : "#09090b";
+      if (tg) {
+        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(bgHex);
+        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(bgHex);
+      }
+    }
+
+    function toggleTheme() {
+      haptic("light");
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = current === "dark" ? "light" : "dark";
+      try { localStorage.setItem("app_theme", next); } catch (_) {}
+      applyTheme(next);
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem("app_theme"); } catch (_) { return null; }
+    })();
+    const initialTheme = savedTheme || (tg && tg.colorScheme === "light" ? "light" : "dark");
+    applyTheme(initialTheme);
+
     if (tg) {
       tg.ready();
       tg.expand();
-      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#09090b");
-      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#09090b");
       const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (u && u.first_name) {
         document.getElementById("nameInput").value = (u.first_name + " " + (u.last_name || "")).trim();
