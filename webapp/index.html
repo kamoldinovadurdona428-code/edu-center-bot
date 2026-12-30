@@ -740,6 +740,13 @@
         <p id="coursesSub">Yo‘nalishni tanlang va 1 daqiqada sinov darsiga yoziling</p>
       </div>
       <div class="course-grid" id="courseGrid"></div>
+      <div class="info-card" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:2px;" id="consultBannerTitle">Savolingiz bormi?</div>
+          <div style="font-size:12.5px;color:var(--text-muted);" id="consultBannerSub">Bepul konsultatsiya va yo‘nalish tanlashda yordam</div>
+        </div>
+        <button type="button" class="btn-enroll-mini" id="consultBannerBtn" onclick="openConsultModal()">💬 Savol berish</button>
+      </div>
     </section>
 
     <!-- Tab 2: Center Info -->
@@ -806,6 +813,9 @@
         </div>
         <input class="input" id="phoneInput" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" />
 
+        <label class="field-label" id="lblNote" for="noteInput">Izoh yoki savolingiz (ixtiyoriy)</label>
+        <input class="input" id="noteInput" type="text" placeholder="Masalan: Kechki guruhlar bormi?" maxlength="500" />
+
         <div class="error-msg" id="formError"></div>
         <button class="btn-primary" id="submitBtn" type="button" onclick="submitForm()">Bepul sinov darsiga yozilish</button>
       </div>
@@ -828,6 +838,11 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url) {
+      const s = String(url ?? "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
     }
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -933,7 +948,18 @@
         namePh: "Masalan: Jasur Karimov",
         lblPhone: "Telefon raqamingiz",
         sharePhone: "📞 Telegram raqamni ulashish",
+        lblNote: "Izoh yoki savolingiz (ixtiyoriy)",
+        notePh: "Masalan: Kechki guruhlar bormi?",
+        consultBannerTitle: "Savolingiz bormi?",
+        consultBannerSub: "Bepul konsultatsiya va yo‘nalish tanlashda yordam",
+        consultBannerBtn: "💬 Savol berish",
+        consultModalTitle: "💬 Bepul konsultatsiya",
+        consultModalDesc: "Savolingizni yozib qoldiring — mutaxassisimiz siz bilan bog‘lanib batafsil ma’lumot beradi.",
+        consultCourseName: "Konsultatsiya",
         submit: "Bepul sinov darsiga yozilish",
+        submitConsult: "Murojaat yuborish",
+        sending: "Yuborilmoqda...",
+        errNoteRequired: "Iltimos, savolingizni qisqacha yozing",
         errName: "Iltimos, ismingizni to‘liqroq kiriting (kamida 2 belgi)",
         errPhone: "Telefon raqamni to‘g‘ri kiriting (masalan +998901234567)",
         successTitle: "Arizangiz qabul qilindi!",
@@ -962,7 +988,18 @@
         namePh: "Например: Жасур Каримов",
         lblPhone: "Ваш номер телефона",
         sharePhone: "📞 Поделиться номером",
+        lblNote: "Комментарий или вопрос (необязательно)",
+        notePh: "Например: Есть ли вечерние группы?",
+        consultBannerTitle: "Есть вопросы?",
+        consultBannerSub: "Бесплатная консультация и помощь с выбором",
+        consultBannerBtn: "💬 Задать вопрос",
+        consultModalTitle: "💬 Бесплатная консультация",
+        consultModalDesc: "Оставьте ваш вопрос — наш специалист свяжется с вами и подробно проконсультирует.",
+        consultCourseName: "Консультация",
         submit: "Записаться на пробный урок",
+        submitConsult: "Отправить обращение",
+        sending: "Отправка...",
+        errNoteRequired: "Пожалуйста, кратко опишите ваш вопрос",
         errName: "Введите полное имя (минимум 2 символа)",
         errPhone: "Введите корректный номер (например +998901234567)",
         successTitle: "Заявка принята!",
@@ -979,6 +1016,7 @@
 
     let lang = "uz";
     let selectedCourse = null;
+    let currentLeadType = "trial";
 
     function switchTab(tabName) {
       haptic("light");
@@ -1014,7 +1052,12 @@
       document.getElementById("nameInput").placeholder = t.namePh;
       document.getElementById("lblPhone").textContent = t.lblPhone;
       document.getElementById("sharePhoneBtn").textContent = t.sharePhone;
-      document.getElementById("submitBtn").textContent = t.submit;
+      document.getElementById("lblNote").textContent = t.lblNote;
+      document.getElementById("noteInput").placeholder = t.notePh;
+      document.getElementById("consultBannerTitle").textContent = t.consultBannerTitle;
+      document.getElementById("consultBannerSub").textContent = t.consultBannerSub;
+      document.getElementById("consultBannerBtn").textContent = t.consultBannerBtn;
+      document.getElementById("submitBtn").textContent = currentLeadType === "consultation" ? t.submitConsult : t.submit;
       document.getElementById("successTitle").textContent = t.successTitle;
       document.getElementById("successSub").textContent = t.successSub;
       document.getElementById("doneBtn").textContent = t.done;
@@ -1074,14 +1117,16 @@
       const phone = appData.phone || "";
       const telHref = phone.replace(/[^\d+]/g, "");
 
+      const igUrl = safeUrl(appData.instagram);
+      const tgUrl = safeUrl(appData.telegram_channel);
       let socialsHtml = "";
-      if (appData.instagram || appData.telegram_channel) {
+      if (igUrl || tgUrl) {
         socialsHtml = `<div class="social-row">`;
-        if (appData.instagram) {
-          socialsHtml += `<a class="social-btn" href="${escapeHtml(appData.instagram)}" target="_blank" rel="noopener">📸 Instagram</a>`;
+        if (igUrl) {
+          socialsHtml += `<a class="social-btn" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener">📸 Instagram</a>`;
         }
-        if (appData.telegram_channel) {
-          socialsHtml += `<a class="social-btn" href="${escapeHtml(appData.telegram_channel)}" target="_blank" rel="noopener">📢 Telegram</a>`;
+        if (tgUrl) {
+          socialsHtml += `<a class="social-btn" href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener">📢 Telegram</a>`;
         }
         socialsHtml += `</div>`;
       }
@@ -1128,6 +1173,8 @@
 
     function openCourseModal(course) {
       haptic("medium");
+      const t = i18n[lang];
+      currentLeadType = "trial";
       selectedCourse = course;
       const title = lang === "ru" ? (course.title_ru || course.title) : course.title;
       const desc = lang === "ru" ? (course.description_ru || course.description) : course.description;
@@ -1139,6 +1186,25 @@
         ${escapeHtml(desc)}<br/>
         <strong>⏱ ${escapeHtml(dur)}</strong> · <strong>${escapeHtml(price)}</strong>
       `;
+      document.getElementById("noteInput").value = "";
+      document.getElementById("submitBtn").textContent = t.submit;
+      document.getElementById("formError").textContent = "";
+      document.getElementById("submitBtn").disabled = false;
+      document.getElementById("formView").style.display = "block";
+      document.getElementById("successView").style.display = "none";
+      document.getElementById("enrollModal").classList.add("open");
+      if (tg && tg.BackButton) tg.BackButton.show();
+    }
+
+    function openConsultModal() {
+      haptic("medium");
+      const t = i18n[lang];
+      currentLeadType = "consultation";
+      selectedCourse = null;
+      document.getElementById("sheetCourseTitle").textContent = t.consultModalTitle;
+      document.getElementById("sheetCourseDesc").textContent = t.consultModalDesc;
+      document.getElementById("noteInput").value = "";
+      document.getElementById("submitBtn").textContent = t.submitConsult;
       document.getElementById("formError").textContent = "";
       document.getElementById("submitBtn").disabled = false;
       document.getElementById("formView").style.display = "block";
@@ -1170,10 +1236,11 @@
       }
     }
 
-    function submitForm() {
+    async function submitForm() {
       const t = i18n[lang];
       const name = document.getElementById("nameInput").value.trim();
       const phone = document.getElementById("phoneInput").value.trim();
+      const note = document.getElementById("noteInput").value.trim();
       const digits = phone.replace(/\D/g, "");
       const uniqueDigits = new Set(digits.split(""));
 
@@ -1185,30 +1252,66 @@
         document.getElementById("formError").textContent = t.errPhone;
         return;
       }
+      if (currentLeadType === "consultation" && note.length < 3) {
+        document.getElementById("formError").textContent = t.errNoteRequired;
+        return;
+      }
 
-      haptic("success");
+      const submitBtn = document.getElementById("submitBtn");
       document.getElementById("formError").textContent = "";
-      document.getElementById("submitBtn").disabled = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = t.sending;
 
-      const courseTitle = selectedCourse
-        ? (lang === "ru" ? (selectedCourse.title_ru || selectedCourse.title) : selectedCourse.title)
-        : "";
+      const courseTitle = currentLeadType === "consultation"
+        ? t.consultCourseName
+        : (selectedCourse
+          ? (lang === "ru" ? (selectedCourse.title_ru || selectedCourse.title) : selectedCourse.title)
+          : "");
 
       const payload = {
         action: "enroll",
+        lead_type: currentLeadType,
         lang,
         course: courseTitle,
         name,
-        phone
+        phone,
+        note
       };
 
-      document.getElementById("successSummary").innerHTML = `
-        <strong>${escapeHtml(t.sCourse)}:</strong> ${escapeHtml(courseTitle)}<br/>
-        <strong>${escapeHtml(t.sName)}:</strong> ${escapeHtml(name)}<br/>
-        <strong>${escapeHtml(t.sPhone)}:</strong> ${escapeHtml(phone)}
-      `;
-      document.getElementById("formView").style.display = "none";
-      document.getElementById("successView").style.display = "block";
+      const showSuccess = () => {
+        haptic("success");
+        document.getElementById("successSummary").innerHTML = `
+          <strong>${escapeHtml(t.sCourse)}:</strong> ${escapeHtml(courseTitle)}<br/>
+          <strong>${escapeHtml(t.sName)}:</strong> ${escapeHtml(name)}<br/>
+          <strong>${escapeHtml(t.sPhone)}:</strong> ${escapeHtml(phone)}
+          ${note ? `<br/><strong>💬:</strong> ${escapeHtml(note)}` : ""}
+        `;
+        document.getElementById("formView").style.display = "none";
+        document.getElementById("successView").style.display = "block";
+      };
+
+      if (tg && tg.initData) {
+        try {
+          const res = await fetch("/api/enroll", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...payload, initData: tg.initData })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            showSuccess();
+            return;
+          }
+          if (res.status === 400 || res.status === 429) {
+            document.getElementById("formError").textContent = data.error || t.errPhone;
+            submitBtn.disabled = false;
+            submitBtn.textContent = currentLeadType === "consultation" ? t.submitConsult : t.submit;
+            return;
+          }
+        } catch (err) {
+          console.warn("API enroll failed, falling back to sendData:", err);
+        }
+      }
 
       if (tg) {
         try {
@@ -1217,6 +1320,7 @@
           console.error(e);
         }
       }
+      showSuccess();
     }
 
     async function loadAppData() {

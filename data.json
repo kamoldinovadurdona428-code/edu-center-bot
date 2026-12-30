@@ -1,8 +1,10 @@
 {
   "center_name": "Kelajak Akademiyasi",
   "bot_username": "@studycentr_demo_bot",
-  "welcome_text": "Assalomu alaykum! <b>{center_name}</b> o‘quv markazining rasmiy botiga xush kelibsiz.\n\nBu yerda kurslar va narxlar bilan tanishishingiz, shuningdek <b>bepul sinov darsiga</b> yozilishingiz mumkin.",
+  "welcome_text": "Assalomu alaykum! <b>{center_name}</b> rasmiy botiga xush kelibsiz.\n\nBu yerda yo‘nalishlar va narxlar bilan tanishishingiz, <b>bepul sinov darsiga</b> yozilishingiz yoki <b>konsultatsiya</b> olishingiz mumkin.",
+  "welcome_text_ru": "Здравствуйте! Добро пожаловать в официальный бот <b>{center_name}</b>.\n\nЗдесь вы можете ознакомиться с курсами и ценами, записаться на <b>бесплатный пробный урок</b> или получить <b>консультацию</b>.",
   "about_text": "<b>{center_name}</b> — zamonaviy kasblar va xorijiy tillarni amaliy o‘rgatuvchi o‘quv markazi.\n\n✅ Tajribali ustozlar (3+ yillik tajriba)\n✅ Kichik guruhlar (10–12 o‘quvchi)\n✅ Haftasiga 3 marta dars + amaliyot\n✅ Kurs yakunida sertifikat",
+  "about_text_ru": "<b>{center_name}</b> — учебный центр практического обучения современным профессиям и иностранным языкам.\n\n✅ Опытные преподаватели (3+ года практики)\n✅ Мини-группы (10–12 учеников)\n✅ Занятия 3 раза в неделю + практика\n✅ Сертификат по окончании курса",
   "about_points_uz": [
     "Tajribali ustozlar (3+ yillik amaliy tajriba)",
     "Kichik guruhlar (10–12 o‘quvchi)",
